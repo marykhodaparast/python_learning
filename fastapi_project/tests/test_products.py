@@ -371,6 +371,37 @@ def test_get_products_response_structure():
     assert isinstance(data[0]["name"], str)
     assert isinstance(data[0]["price"], (int, float))
     assert isinstance(data[0]["stock"], int)   
+    
+def test_update_product_with_negative_price():
+    new_product = {
+        "name": "Tablet",
+        "price": 300,
+        "stock": 8
+    }
+     
+    response = client.post("/products/", json=new_product)
+    
+    data = response.json()
+    
+    assert response.status_code == 201
+     
+    update_response = client.patch(
+        f"/products/{data["id"]}",
+        json={"price": -100}
+    )
+    
+    assert update_response.status_code == 422
+    
+    get_response = client.get(f"/products/{data["id"]}")
+    
+    assert get_response.status_code == 200
+    
+    data = get_response.json()
+    
+    assert data["price"] == 300
+    assert data["stock"] == 8  
+    
+               
          
       
 
