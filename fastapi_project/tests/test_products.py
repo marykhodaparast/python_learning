@@ -401,6 +401,61 @@ def test_update_product_with_negative_price():
     assert data["price"] == 300
     assert data["stock"] == 8  
     
+def test_check_new_product():
+    new_product = {
+        "name": "Test Isolation",
+        "price": 300,
+        "stock": 8
+    }
+         
+    create_response = client.post("/products/", json=new_product)
+    
+    data = create_response.json()
+        
+    assert create_response.status_code == 201
+    assert len(data) == 1
+    
+    
+
+def test_check_new_product():
+    new_product = {
+        "name": "Test Isolation",
+        "price": 300,
+        "stock": 8
+    }
+
+    # Create a new product
+    create_response = client.post(
+        "/products/",
+        json=new_product
+    )
+
+    data = create_response.json()
+
+    # Check response
+    assert create_response.status_code == 201
+    assert data["name"] == "Test Isolation"
+    assert data["price"] == 300
+    assert data["stock"] == 8
+
+    # Retrieve products from database through API
+    get_response = client.get("/products/")
+
+    products = get_response.json()
+
+    # Check that the new product exists
+    assert any(
+        product["name"] == "Test Isolation"
+        for product in products
+    )
+
+    
+
+ 
+    
+    
+      
+    
                
          
       
