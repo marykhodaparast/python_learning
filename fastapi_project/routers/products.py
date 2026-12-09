@@ -91,8 +91,15 @@ def update_product(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Product with id '{product_id}' not found"
         )
+    update_data = product_update.model_dump(exclude_unset=True)
 
-    for key, value in product_update.model_dump(exclude_unset=True).items():
+    if not update_data:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail="At least one field must be provided"
+        )
+
+    for key, value in update_data.items():
         setattr(product, key, value)
 
     db.commit()

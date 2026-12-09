@@ -7,6 +7,7 @@ from sqlalchemy.pool import StaticPool
 from main import app
 from database import Base, get_db
 from models.product import Product
+from unittest.mock import Mock
 
 
 # Create a separate in-memory database for tests
@@ -40,7 +41,7 @@ def setup_test_database():
 
     yield
 
-    app.dependency_overrides.clear()
+    app.dependency_overrides.pop(get_db, None)
     Base.metadata.drop_all(bind=engine)
 
 
@@ -138,8 +139,27 @@ def test_update_product():
 
     assert data["id"] == product_id
     assert data["price"] == 450
-    assert data["stock"] == 8       
-    
+    assert data["stock"] == 8
+def test_update_product_with_empty_body():
+    product = Product(
+        name="Test Product",
+        price=100,
+        stock=10
+    )
+    db = TestingSessionLocal()
+    db.add(product)
+    db.commit()
+    db.refresh(product)
+    product_id = product.id
+    db.close()
+
+    response = client.patch(
+        f"/products/{product_id}",
+        json={}
+    )
+
+    assert response.status_code == 422
+    assert response.json()["detail"] == "At least one field must be provided"
 def test_delete_product():
     new_product = {
         "name": "Mouse",
@@ -401,21 +421,6 @@ def test_update_product_with_negative_price():
     assert data["price"] == 300
     assert data["stock"] == 8  
     
-def test_check_new_product():
-    new_product = {
-        "name": "Test Isolation",
-        "price": 300,
-        "stock": 8
-    }
-         
-    create_response = client.post("/products/", json=new_product)
-    
-    data = create_response.json()
-        
-    assert create_response.status_code == 201
-    assert len(data) == 1
-    
-    
 
 def test_check_new_product():
     new_product = {
@@ -448,6 +453,21 @@ def test_check_new_product():
         product["name"] == "Test Isolation"
         for product in products
     )
+def test_get_products_with_mock_db():
+    fake_db = Mock()
+    fake_db.scalars.return_value.all.return_value = []
+
+    def override_get_db():
+        yield fake_db
+
+    app.dependency_overrides[get_db] = override_get_db
+
+    response = client.get("/products/")
+
+    assert response.status_code == 200
+    assert response.json() == []
+
+    fake_db.scalars.assert_called_once()
 
     
 

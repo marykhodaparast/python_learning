@@ -3,3 +3,8 @@ def calculate_discount(price, discount):
         raise ValueError("Invalid discount")
 
     return price - (price * discount / 100)
+
+
+def get_final_price(price, discount_service):
+    discount = discount_service.get_discount()
+    return calculate_discount(price, discount)
