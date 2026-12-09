@@ -8,3 +8,6 @@ def calculate_discount(price, discount):
 def get_final_price(price, discount_service):
     discount = discount_service.get_discount()
     return calculate_discount(price, discount)
+
+def get_product_price(product_service, product_id):
+    return product_service.get_price(product_id)
