@@ -1,7 +1,8 @@
 import pytest
+
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
 from main import app
@@ -15,38 +16,51 @@ SQLALCHEMY_DATABASE_URL = "sqlite://"
 
 engine = create_engine(
     SQLALCHEMY_DATABASE_URL,
-    connect_args={"check_same_thread": False},
-    poolclass=StaticPool
-)
-
-TestingSessionLocal = sessionmaker(
-    autocommit=False,
-    autoflush=False,
-    bind=engine
+    connect_args={
+        "check_same_thread": False,
+        "autocommit": False,
+    },
+    poolclass=StaticPool,
 )
 
 
-@pytest.fixture(autouse=True)
-def setup_test_database():
+@pytest.fixture(scope="session", autouse=True)
+def create_test_tables():
     Base.metadata.create_all(bind=engine)
-
-    def override_get_db():
-        db = TestingSessionLocal()
-        try:
-            yield db
-        finally:
-            db.close()
-
-    app.dependency_overrides[get_db] = override_get_db
 
     yield
 
-    app.dependency_overrides.pop(get_db, None)
     Base.metadata.drop_all(bind=engine)
 
 
-client = TestClient(app)
+@pytest.fixture(autouse=True)
+def db_session():
+    connection = engine.connect()
+    transaction = connection.begin()
 
+    db = Session(
+        bind=connection,
+        join_transaction_mode="create_savepoint",
+    )
+
+    original_overrides = app.dependency_overrides.copy()
+
+    def override_get_db():
+        yield db
+
+    app.dependency_overrides[get_db] = override_get_db
+
+    yield db
+
+    app.dependency_overrides.clear()
+    app.dependency_overrides.update(original_overrides)
+
+    db.close()
+    transaction.rollback()
+    connection.close()
+
+
+client = TestClient(app)
 
 def test_get_products():
     response = client.get("/products/")
@@ -140,18 +154,18 @@ def test_update_product():
     assert data["id"] == product_id
     assert data["price"] == 450
     assert data["stock"] == 8
-def test_update_product_with_empty_body():
+def test_update_product_with_empty_body(db_session):
     product = Product(
         name="Test Product",
         price=100,
         stock=10
     )
-    db = TestingSessionLocal()
-    db.add(product)
-    db.commit()
-    db.refresh(product)
+
+    db_session.add(product)
+    db_session.commit()
+    db_session.refresh(product)
+
     product_id = product.id
-    db.close()
 
     response = client.patch(
         f"/products/{product_id}",
