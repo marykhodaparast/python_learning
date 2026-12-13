@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from schemas.product import ProductCreate, ProductUpdate, ProductResponse
 from database import get_db
 from models.product import Product
+from models.category import Category
 
 
 router = APIRouter(
@@ -63,6 +64,14 @@ def get_product(product_id: int, db: DbSession):
     status_code=status.HTTP_201_CREATED
 )
 def create_product(product: ProductCreate, db: DbSession):
+    category = db.get(Category, product.category_id)
+
+    if category is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Category with id '{product.category_id}' not found"
+        )
+
     new_product = Product(**product.model_dump())
 
     db.add(new_product)
@@ -77,6 +86,7 @@ def create_product(product: ProductCreate, db: DbSession):
     response_model=ProductResponse,
     status_code=status.HTTP_200_OK
 )
+
 def update_product(
     product_id: int,
     product_update: ProductUpdate,
@@ -91,6 +101,7 @@ def update_product(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Product with id '{product_id}' not found"
         )
+
     update_data = product_update.model_dump(exclude_unset=True)
 
     if not update_data:
@@ -99,6 +110,15 @@ def update_product(
             detail="At least one field must be provided"
         )
 
+    if "category_id" in update_data:
+        category = db.get(Category, update_data["category_id"])
+
+        if category is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Category with id '{update_data['category_id']}' not found"
+            )
+
     for key, value in update_data.items():
         setattr(product, key, value)
 
@@ -106,8 +126,6 @@ def update_product(
     db.refresh(product)
 
     return product
-
-
 @router.delete(
     "/{product_id}",
     status_code=status.HTTP_204_NO_CONTENT

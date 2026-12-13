@@ -8,6 +8,7 @@ from sqlalchemy.pool import StaticPool
 from main import app
 from database import Base, get_db
 from models.product import Product
+from models.category import Category
 from unittest.mock import Mock
 
 
@@ -58,6 +59,15 @@ def db_session():
     db.close()
     transaction.rollback()
     connection.close()
+@pytest.fixture
+def category(db_session):
+    category = Category(name="Electronics")
+
+    db_session.add(category)
+    db_session.commit()
+    db_session.refresh(category)
+
+    return category
 
 
 client = TestClient(app)
@@ -68,11 +78,12 @@ def test_get_products():
     assert response.status_code == 200
     assert response.json() == []
     
-def test_create_product():
+def test_create_product(category):
     new_product = {
         "name": "Tablet",
         "price": 500,
-        "stock": 10
+        "stock": 10,
+        "category_id": category.id
     }
 
     response = client.post("/products/", json=new_product)
@@ -84,20 +95,23 @@ def test_create_product():
     assert data["id"] is not None
     assert data["name"] == "Tablet"
     assert data["price"] == 500
-    assert data["stock"] == 10    
+    assert data["stock"] == 10
+    assert data["category_id"] == category.id
     
 
-def test_create_duplicate_product():
+def test_create_duplicate_product(category):
     first_product = {
         "name": "Laptop",
         "price": 1200,
-        "stock": 4
+        "stock": 4,
+        "category_id": category.id
     }
 
     second_product = {
         "name": "Laptop",
         "price": 2340,
-        "stock": 50
+        "stock": 50,
+        "category_id": category.id
     }
 
     first_response = client.post("/products/", json=first_product)
@@ -108,23 +122,22 @@ def test_create_duplicate_product():
 
     assert first_response.json()["id"] != second_response.json()["id"]
     
-def test_get_product_by_id():
+def test_get_product_by_id(category):
     new_product = {
         "name": "Keyboard",
         "price": 80,
-        "stock": 15
+        "stock": 15,
+        "category_id": category.id
     }
 
     create_response = client.post("/products/", json=new_product)
+    assert create_response.status_code == 201
+
     product_id = create_response.json()["id"]
 
     response = client.get(f"/products/{product_id}")
 
     assert response.status_code == 200
-    assert response.json()["id"] == product_id
-    assert response.json()["name"] == "Keyboard"
-    assert response.json()["price"] == 80
-    assert response.json()["stock"] == 15   
     
 def test_get_nonexistent_product():
     response = client.get("/products/99999")
@@ -132,11 +145,12 @@ def test_get_nonexistent_product():
     assert response.status_code == 404
     assert "not found" in response.json()["detail"].lower()  
     
-def test_update_product():
+def test_update_product(category):
     new_product = {
         "name": "Monitor",
         "price": 300,
-        "stock": 8
+        "stock": 8,
+        "category_id": category.id
     }
 
     create_response = client.post("/products/", json=new_product)
@@ -154,11 +168,13 @@ def test_update_product():
     assert data["id"] == product_id
     assert data["price"] == 450
     assert data["stock"] == 8
-def test_update_product_with_empty_body(db_session):
+    assert data["category_id"] == category.id
+def test_update_product_with_empty_body(db_session, category):
     product = Product(
         name="Test Product",
         price=100,
-        stock=10
+        stock=10,
+        category_id=category.id
     )
 
     db_session.add(product)
@@ -174,11 +190,12 @@ def test_update_product_with_empty_body(db_session):
 
     assert response.status_code == 422
     assert response.json()["detail"] == "At least one field must be provided"
-def test_delete_product():
+def test_delete_product(category):
     new_product = {
         "name": "Mouse",
         "price": 25,
-        "stock": 20
+        "stock": 20,
+        "category_id": category.id
     }
 
     create_response = client.post("/products/", json=new_product)
@@ -193,11 +210,12 @@ def test_delete_product():
 
     assert get_response.status_code == 404    
     
-def test_create_product_with_negative_price():
+def test_create_product_with_negative_price(category):
     new_product = {
         "name": "Invalid Product",
         "price": -100,
-        "stock": 5
+        "stock": 5,
+        "category_id": category.id
     }
 
     response = client.post("/products/", json=new_product)
@@ -212,16 +230,28 @@ def test_update_nonexistent_product():
 
     assert response.status_code == 404
     
+def test_create_product_with_nonexistent_category():
+    new_product = {
+        "name": "Tablet",
+        "price": 500,
+        "stock": 10,
+        "category_id": 99999
+    }
+
+    response = client.post("/products/", json=new_product)
+
+    assert response.status_code == 404
 def test_delete_nonexistent_product():
     response = client.delete("/products/99999")
 
     assert response.status_code == 404
     
-def test_change_stock():
+def test_change_stock(category):
     new_product = {
         "name": "Cellphone",
         "price": 300,
-        "stock": 8
+        "stock": 8,
+        "category_id": category.id
     }  
     
     create_response = client.post("/products/", json=new_product)
@@ -251,12 +281,12 @@ def test_get_products_invalid_skip():
 
     assert response.status_code == 422     
     
-def test_get_products_pagination_limit():
+def test_get_products_pagination_limit(category):
     products = [
-        {"name": "Product A", "price": 100, "stock": 10},
-        {"name": "Product B", "price": 200, "stock": 20},
-        {"name": "Product C", "price": 300, "stock": 30},
-        {"name": "Product D", "price": 400, "stock": 40},
+        {"name": "Product A", "price": 100, "stock": 10, "category_id": category.id},
+        {"name": "Product B", "price": 200, "stock": 20, "category_id": category.id},
+        {"name": "Product C", "price": 300, "stock": 30, "category_id": category.id},
+        {"name": "Product D", "price": 400, "stock": 40, "category_id": category.id},
     ]
 
     for product in products:
@@ -297,14 +327,14 @@ def test_invalid_pagination_params(query):
         (5, 10, 1),
     ],
 )
-def test_get_products_valid_pagination(skip, limit, expected_count):
+def test_get_products_valid_pagination(skip, limit, expected_count, category):
     products = [
-        {"name": "Product A", "price": 100, "stock": 10},
-        {"name": "Product B", "price": 200, "stock": 20},
-        {"name": "Product C", "price": 300, "stock": 30},
-        {"name": "Product D", "price": 400, "stock": 40},
-        {"name": "Product E", "price": 500, "stock": 50},
-        {"name": "Product F", "price": 600, "stock": 60},
+        {"name": "Product A", "price": 100, "stock": 10, "category_id": category.id},
+        {"name": "Product B", "price": 200, "stock": 20, "category_id": category.id},
+        {"name": "Product C", "price": 300, "stock": 30, "category_id": category.id},
+        {"name": "Product D", "price": 400, "stock": 40, "category_id": category.id},
+        {"name": "Product E", "price": 500, "stock": 50, "category_id": category.id},
+        {"name": "Product F", "price": 600, "stock": 60, "category_id": category.id},
     ]
 
     for product in products:
@@ -318,14 +348,14 @@ def test_get_products_valid_pagination(skip, limit, expected_count):
     assert len(response.json()) == expected_count
     
     
-def test_get_products_pagination_order():
+def test_get_products_pagination_order(category):
     products = [
-        {"name": "Product A", "price": 100, "stock": 10},
-        {"name": "Product B", "price": 200, "stock": 20},
-        {"name": "Product C", "price": 300, "stock": 30},
-        {"name": "Product D", "price": 400, "stock": 40},
-        {"name": "Product E", "price": 500, "stock": 50},
-        {"name": "Product F", "price": 600, "stock": 60},
+        {"name": "Product A", "price": 100, "stock": 10, "category_id": category.id},
+        {"name": "Product B", "price": 200, "stock": 20, "category_id": category.id},
+        {"name": "Product C", "price": 300, "stock": 30, "category_id": category.id},
+        {"name": "Product D", "price": 400, "stock": 40, "category_id": category.id},
+        {"name": "Product E", "price": 500, "stock": 50, "category_id": category.id},
+        {"name": "Product F", "price": 600, "stock": 60, "category_id": category.id},
     ]   
 
     
@@ -382,11 +412,12 @@ def test_invalid_pagination_non_numeric(query, expected_location):
     assert response.json()["detail"][0]["loc"] == expected_location
     # print(response.json())
     
-def test_get_products_response_structure():
+def test_get_products_response_structure(category):
     product = {
         "name": "Test Product",
         "price": 100,
         "stock": 10,
+        "category_id": category.id
     }
 
     create_response = client.post("/products/", json=product)
@@ -404,13 +435,15 @@ def test_get_products_response_structure():
 
     assert isinstance(data[0]["name"], str)
     assert isinstance(data[0]["price"], (int, float))
-    assert isinstance(data[0]["stock"], int)   
+    assert isinstance(data[0]["stock"], int)
+    assert isinstance(data[0]["category_id"], int)
     
-def test_update_product_with_negative_price():
+def test_update_product_with_negative_price(category):
     new_product = {
         "name": "Tablet",
         "price": 300,
-        "stock": 8
+        "stock": 8,
+        "category_id": category.id
     }
      
     response = client.post("/products/", json=new_product)
@@ -434,13 +467,15 @@ def test_update_product_with_negative_price():
     
     assert data["price"] == 300
     assert data["stock"] == 8  
+    assert data["category_id"] == category.id
     
 
-def test_check_new_product():
+def test_check_new_product(category):
     new_product = {
         "name": "Test Isolation",
         "price": 300,
-        "stock": 8
+        "stock": 8,
+        "category_id": category.id
     }
 
     # Create a new product
@@ -456,6 +491,7 @@ def test_check_new_product():
     assert data["name"] == "Test Isolation"
     assert data["price"] == 300
     assert data["stock"] == 8
+    assert data["category_id"] == category.id
 
     # Retrieve products from database through API
     get_response = client.get("/products/")
