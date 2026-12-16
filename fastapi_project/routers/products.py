@@ -2,7 +2,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, status, Depends, Query
 from sqlalchemy import select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from schemas.product import ProductCreate, ProductUpdate, ProductResponse
 from database import get_db
@@ -29,6 +29,7 @@ def get_products(
 ):
     products = db.scalars(
         select(Product)
+        .options(selectinload(Product.category))
         .order_by(Product.id)
         .offset(skip)
         .limit(limit)
@@ -45,7 +46,7 @@ def get_products(
 def get_product(product_id: int, db: DbSession):
     # Find product using SQLAlchemy
     existing_product = db.scalar(
-        select(Product).where(Product.id == product_id)
+        select(Product).where(Product.id == product_id).options(selectinload(Product.category))
     )
 
     # Check if product exists

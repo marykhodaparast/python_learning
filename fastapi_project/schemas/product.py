@@ -1,6 +1,7 @@
 
 from pydantic import BaseModel, Field, ConfigDict
 from typing import Optional
+from .category import CategoryResponse
 
 
 class ProductCreate(BaseModel):
@@ -23,3 +24,4 @@ class ProductResponse(BaseModel):
     price: float
     stock: int
     category_id: int
+    category: CategoryResponse
