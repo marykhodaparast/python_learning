@@ -1,10 +1,11 @@
 from fastapi import FastAPI
 from database import Base, engine
 from models.product import Product  
+from models.category import Category
+from models.tag import Tag
 from routers.products import router as products_router
 from routers.customers import router as customers_router
 from routers.transactions import router as transactions_router
-from models.category import Category
 
 
 app = FastAPI(
