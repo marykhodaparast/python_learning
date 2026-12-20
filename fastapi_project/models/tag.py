@@ -12,3 +12,6 @@ class Tag(Base):
        secondary=product_tags,
        back_populates="tags"
     )
+    product_tag_assignments: Mapped[list["ProductTag"]] = relationship(
+       back_populates="tag"
+    )

@@ -2,6 +2,7 @@ from sqlalchemy import String, Float, Integer, ForeignKey
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from database import Base
 from .associations import product_tags
+from models.category import Category
 
 class Product(Base):
     __tablename__ = "products"
@@ -20,4 +21,7 @@ class Product(Base):
     tags: Mapped[list["Tag"]] = relationship(
       secondary=product_tags,
       back_populates="products"
+    )
+    product_tag_assignments: Mapped[list["ProductTag"]] = relationship(
+       back_populates="product"
     )
