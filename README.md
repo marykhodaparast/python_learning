@@ -267,3 +267,23 @@ The `Session` type hint describes the expected type of the database object, whil
 - AI Agents and tool calling
 - LangGraph and MCP
 - RAG, security, testing, and deployment
+
+## Laravel to Alembic Command Reference
+
+If you are familiar with Laravel migrations, use this table to remember the equivalent Alembic commands.
+
+| Laravel | Alembic |
+| --- | --- |
+| `php artisan migrate` | `alembic upgrade head` |
+| `php artisan migrate:rollback` | `alembic downgrade -1` |
+| `php artisan migrate:reset` | `alembic downgrade base` |
+| `php artisan migrate:status` | `alembic current` and `alembic history` |
+
+### Important Notes
+
+- `alembic upgrade head` applies all pending migrations.
+- `alembic downgrade -1` rolls back one revision.
+- `alembic downgrade base` rolls back all revisions.
+- `alembic current` shows the current database revision.
+- `alembic history` displays the migration history.
+- Always review migration files before applying or rolling back migrations. Downgrades can delete columns or data.
