@@ -287,3 +287,28 @@ If you are familiar with Laravel migrations, use this table to remember the equi
 - `alembic current` shows the current database revision.
 - `alembic history` displays the migration history.
 - Always review migration files before applying or rolling back migrations. Downgrades can delete columns or data.
+
+
+## External API Integration
+
+Implemented asynchronous external API integration using HTTPX.
+
+### Features
+- Async HTTP requests with httpx.AsyncClient
+- Request timeout configuration
+- HTTP error handling with raise_for_status()
+- Exception handling:
+  - 504: External API timeout
+  - 502: External API returned an unsuccessful response
+  - 503: Connection failure
+- FastAPI endpoint: GET /external-users/1
+
+### Testing
+- Mocked async functions using AsyncMock
+- Mocked successful responses using return_value
+- Mocked exceptions using side_effect
+- Tests run without depending on external API availability
+
+Run tests:
+
+pytest -v

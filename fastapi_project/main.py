@@ -1,4 +1,4 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from database import Base, engine
 from models.product import Product  
 from models.category import Category
@@ -8,7 +8,7 @@ from models.product_tag import ProductTag
 from routers.products import router as products_router
 from routers.customers import router as customers_router
 from routers.transactions import router as transactions_router
-
+import httpx
 
 app = FastAPI(
     title="Store Report API",
@@ -22,7 +22,33 @@ app.include_router(products_router)
 app.include_router(customers_router)
 app.include_router(transactions_router)
 
+url = "https://jsonplaceholder.typicode.com/users/1"
+
+
+async def fetch_user():
+    try:
+        async with httpx.AsyncClient(timeout=10) as client:
+            response = await client.get(url)
+            response.raise_for_status()
+
+        return response.json()
+
+    except httpx.TimeoutException:
+        raise HTTPException(status_code=504, detail="External API timed out")
+
+    except httpx.HTTPStatusError:
+        raise HTTPException(status_code=502, detail="External API returned an error")
+
+    except httpx.RequestError:
+        raise HTTPException(status_code=503, detail="Could not connect to external API")
+
 
 @app.get("/")
 async def root():
     return {"message": "Store Report API is running. Go to /docs"}
+
+
+@app.get("/external-users/1")
+async def get_external_user():
+    user = await fetch_user()
+    return user
