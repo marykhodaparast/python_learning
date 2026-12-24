@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, BackgroundTasks
 from database import Base, engine
 from models.product import Product  
 from models.category import Category
@@ -52,3 +52,12 @@ async def root():
 async def get_external_user():
     user = await fetch_user()
     return user
+
+def send_sms(phone_number:str):
+    print(f"Sending SMS to {phone_number}")
+
+
+@app.post("/orders")
+async def create_order(background_tasks: BackgroundTasks):
+    background_tasks.add_task(send_sms, "09123456789")
+    return {"message": "Order created successfully"}

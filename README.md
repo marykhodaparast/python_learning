@@ -312,3 +312,21 @@ Implemented asynchronous external API integration using HTTPX.
 Run tests:
 
 pytest -v
+
+## Background Tasks
+
+Implemented background task processing using FastAPI BackgroundTasks.
+
+### Features
+- Execute tasks after sending HTTP responses
+- SMS notification simulation
+- Register background functions using add_task()
+- Automated testing with unittest.mock.patch
+
+### Endpoint
+- POST /orders
+
+### Testing
+- Verify successful order response
+- Verify background SMS function execution
+- Verify function arguments and call count
