@@ -1,4 +1,5 @@
 from fastapi import FastAPI, HTTPException, BackgroundTasks
+from fastapi.middleware.cors import CORSMiddleware
 from database import Base, engine
 from models.product import Product  
 from models.category import Category
@@ -14,6 +15,14 @@ app = FastAPI(
     title="Store Report API",
     description="A practice project for learning FastAPI",
     version="1.0.0"
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
+    allow_headers=["Content-Type", "Authorization"],
 )
 
 Base.metadata.create_all(bind=engine)
