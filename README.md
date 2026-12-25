@@ -330,3 +330,10 @@ Implemented background task processing using FastAPI BackgroundTasks.
 - Verify successful order response
 - Verify background SMS function execution
 - Verify function arguments and call count
+
+### CORS and Middleware
+- CORS purpose and the meaning of Origin
+- Configuring CORSMiddleware
+- Applying allow_origins, allow_methods, and allow_headers
+- Understanding Preflight requests and the OPTIONS method
+- Testing allowed and disallowed origins and Preflight requests
