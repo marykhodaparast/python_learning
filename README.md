@@ -337,3 +337,13 @@ Implemented background task processing using FastAPI BackgroundTasks.
 - Applying allow_origins, allow_methods, and allow_headers
 - Understanding Preflight requests and the OPTIONS method
 - Testing allowed and disallowed origins and Preflight requests
+
+### Authentication and Authorization
+- Understanding Authentication vs Authorization
+- Using FastAPI HTTPBearer security
+- Extracting and validating Bearer tokens with dependencies
+- Identifying the current user through token lookup
+- Handling invalid tokens with HTTP 401
+- Understanding resource ownership checks
+- Preventing IDOR/BOLA vulnerabilities
+- Testing valid and invalid authentication tokens
