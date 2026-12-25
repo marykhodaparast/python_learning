@@ -20,7 +20,7 @@ def test_sara_login():
 
 def test_invalid_token():
     response = client.get("/me", headers={"Authorization": "Bearer wrong_token"}) 
-    
+
     assert response.status_code == 401
-    
+
     assert response.json() == {"detail": "Invalid token"}
