@@ -36,7 +36,7 @@ def token_endpoint():
     payload = {
         "sub": "1",
         "username": "Mary",
-        "exp": datetime.now(timezone.utc) + timedelta(minutes=15),                                               
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=15),                                              
     }
 
     token = jwt.encode(payload, SECRET_KEY, algorithm="HS256")
