@@ -20,7 +20,7 @@ def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(securit
         # raise HTTPException
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid or expired token"
-        )     
+        )
     return payload
 
 @app.get("/me")
@@ -36,7 +36,7 @@ def token_endpoint():
     payload = {
         "sub": "1",
         "username": "Mary",
-        "exp": datetime.now(timezone.utc) + timedelta(minutes=15),                                                        
+        "exp": datetime.now(timezone.utc) + timedelta(minutes=15),                                                   
     }
 
     token = jwt.encode(payload, SECRET_KEY, algorithm="HS256")
