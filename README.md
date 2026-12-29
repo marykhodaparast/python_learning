@@ -358,3 +358,21 @@ Implemented background task processing using FastAPI BackgroundTasks.
 - Validating Bearer tokens
 - Handling invalid and expired tokens with HTTP 401
 - Testing valid, invalid, and expired JWTs
+
+### Password Hashing and User Registration/Login
+
+- Understanding secure password storage
+- Using `pwdlib` with Argon2 for password hashing
+- Generating salted password hashes
+- Verifying passwords against stored hashes
+- Handling invalid and malformed password hashes
+- Creating Pydantic schemas for user registration and login
+- Enforcing minimum password length during registration
+- Adding password_hash to the SQLAlchemy User model
+- Managing database schema changes with Alembic migrations
+- Implementing user registration with FastAPI
+- Preventing duplicate usernames with HTTP 409
+- Implementing user login with password verification
+- Returning HTTP 401 for invalid credentials
+- Preventing password and password hash exposure in API responses
+- Testing password hashing and validation with pytest

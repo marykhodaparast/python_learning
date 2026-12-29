@@ -9,6 +9,7 @@ from models.product_tag import ProductTag
 from routers.products import router as products_router
 from routers.customers import router as customers_router
 from routers.transactions import router as transactions_router
+from routers.auth import router as auth_router
 import httpx
 
 app = FastAPI(
@@ -30,6 +31,7 @@ Base.metadata.create_all(bind=engine)
 app.include_router(products_router)
 app.include_router(customers_router)
 app.include_router(transactions_router)
+app.include_router(auth_router)
 
 url = "https://jsonplaceholder.typicode.com/users/1"
 
