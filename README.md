@@ -347,3 +347,14 @@ Implemented background task processing using FastAPI BackgroundTasks.
 - Understanding resource ownership checks
 - Preventing IDOR/BOLA vulnerabilities
 - Testing valid and invalid authentication tokens
+
+### JWT Authentication
+- Understanding JSON Web Tokens (JWT)
+- Learning JWT structure: Header, Payload, and Signature
+- Creating and decoding JWTs using PyJWT
+- Using HS256 algorithm for token signing
+- Handling token expiration with the `exp` claim
+- Integrating JWT authentication with FastAPI dependencies
+- Validating Bearer tokens
+- Handling invalid and expired tokens with HTTP 401
+- Testing valid, invalid, and expired JWTs
