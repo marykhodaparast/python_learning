@@ -376,3 +376,10 @@ Implemented background task processing using FastAPI BackgroundTasks.
 - Returning HTTP 401 for invalid credentials
 - Preventing password and password hash exposure in API responses
 - Testing password hashing and validation with pytest
+- Testing Register and Login endpoints using FastAPI TestClient
+- Using an isolated SQLite in-memory database for endpoint tests
+- Configuring SQLAlchemy TestingSessionLocal and dependency overrides
+- Managing test database lifecycle with pytest fixtures
+- Testing successful registration and login
+- Testing invalid credentials, duplicate usernames, and short passwords
+- Verifying that API responses never expose passwords or password hashes
