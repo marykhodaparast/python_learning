@@ -383,3 +383,5 @@ Implemented background task processing using FastAPI BackgroundTasks.
 - Testing successful registration and login
 - Testing invalid credentials, duplicate usernames, and short passwords
 - Verifying that API responses never expose passwords or password hashes
+- Using pytest.mark.parametrize to test multiple login credential combinations
+- Testing invalid username, invalid password, and both invalid credentials

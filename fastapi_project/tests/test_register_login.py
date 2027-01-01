@@ -6,6 +6,7 @@ from database import Base, get_db, get_test_db, test_engine
 
 @pytest.fixture
 def setup_database():
+    Base.metadata.drop_all(bind=test_engine)
     Base.metadata.create_all(bind=test_engine)
 
     app.dependency_overrides[get_db] = get_test_db
@@ -72,3 +73,21 @@ def test_register_short_password(setup_database):
     response = client.post("/auth/register", json=new_user)
 
     assert response.status_code == 422
+
+
+@pytest.mark.parametrize(
+    "username, password",
+    [
+        ("mary_test", "wrong_password"),
+        ("wrong_user", "strong_password_123"),
+        ("wrong_user", "wrong_password"),
+    ],
+)
+def test_login_invalid_credentials(username, password, setup_database):
+    new_user = {"username": "mary_test", "password": "strong_password_123"}
+    response = client.post("/auth/register", json=new_user)
+    assert response.status_code == 200
+
+    login_data = {"username": username, "password": password}
+    login_response = client.post("/auth/login", json=login_data)
+    assert login_response.status_code == 401
